@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>工单完成通知</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f5f5f5; padding: 20px; }
+        .container { background-color: white; max-width: 600px; margin: 0 auto; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #28a745; padding-bottom: 20px; }
+        .header h1 { color: #28a745; margin: 0; font-size: 24px; }
+        .success-box { background-color: #d4edda; border: 1px solid #c3e6cb; border-radius: 5px; padding: 20px; margin-bottom: 20px; }
+        .success-text { color: #155724; font-size: 16px; font-weight: bold; }
+        .content { line-height: 1.8; color: #333; }
+        .info-row { display: flex; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .label { width: 120px; color: #666; font-weight: bold; }
+        .value { flex: 1; color: #333; }
+        .amount { color: #dc3545; font-weight: bold; font-size: 18px; }
+        .table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .table th, .table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        .table th { background-color: #f8f9fa; font-weight: bold; color: #333; }
+        .total-row { background-color: #f8f9fa; font-weight: bold; }
+        .action-box { background-color: #e7f3ff; border: 1px solid #b3d9ff; border-radius: 5px; padding: 15px; margin-top: 20px; }
+        .action-title { color: #0066cc; font-weight: bold; margin-bottom: 10px; }
+        .footer { margin-top: 30px; text-align: center; color: #999; font-size: 12px; border-top: 1px solid #eee; padding-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✅ 工单完成通知</h1>
+        </div>
+        
+        <div class="success-box">
+            <p class="success-text">🎉 尊敬的 <span th:text="${customerName}">客户</span>，您的车辆已维修完成！</p>
+        </div>
+        
+        <div class="content">
+            <div class="info-row">
+                <span class="label">工单号：</span>
+                <span class="value" th:text="${orderNo}">WO202401010001</span>
+            </div>
+            <div class="info-row">
+                <span class="label">车牌号：</span>
+                <span class="value" th:text="${plateNumber}">京A12345</span>
+            </div>
+            <div class="info-row">
+                <span class="label">车辆信息：</span>
+                <span class="value" th:text="${vehicleInfo}">奔驰 E300L 黑色</span>
+            </div>
+            <div class="info-row">
+                <span class="label">接车时间：</span>
+                <span class="value" th:text="${receptionTime}">2024-01-01 09:00:00</span>
+            </div>
+            <div class="info-row">
+                <span class="label">完成时间：</span>
+                <span class="value" th:text="${completedTime}">2024-01-01 15:30:00</span>
+            </div>
+            
+            <h3 style="margin-top: 30px; color: #333; border-left: 4px solid #28a745; padding-left: 10px;">💰 维修费用明细</h3>
+            
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>费用类型</th>
+                        <th>金额（元）</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>材料费</td>
+                        <td th:text="${materialCost}">1,280.00</td>
+                    </tr>
+                    <tr>
+                        <td>工时费</td>
+                        <td th:text="${laborCost}">500.00</td>
+                    </tr>
+                    <tr th:if="${discountAmount != null and discountAmount > 0}">
+                        <td>优惠金额</td>
+                        <td style="color: #28a745;">-<span th:text="${discountAmount}">0.00</span></td>
+                    </tr>
+                    <tr class="total-row">
+                        <td>应付总额</td>
+                        <td class="amount" th:text="${totalAmount}">1,780.00</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="action-box">
+                <p class="action-title">📋 下一步操作：</p>
+                <p>1. 请通过微信小程序或Web端查看详细账单</p>
+                <p>2. 确认无误后可在线支付</p>
+                <p>3. 支付完成后可到店取车或预约送车</p>
+                <p>4. 欢迎对本次服务进行评价</p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>此邮件由系统自动发送，请勿回复</p>
+            <p>如有疑问，请联系我们的客服热线：400-888-8888</p>
+            <p>© 2024 汽车4S店售后管理系统</p>
+        </div>
+    </div>
+</body>
+</html>
