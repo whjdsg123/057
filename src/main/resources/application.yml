@@ -35,6 +35,29 @@ spring:
     serialization:
       write-dates-as-timestamps: false
 
+  mail:
+    host: smtp.example.com
+    port: 587
+    username: noreply@example.com
+    password: your-email-password
+    protocol: smtp
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          ssl:
+            enable: false
+        debug: false
+
+  websocket:
+    endpoint: /ws
+    allowed-origins: "*"
+    broker-prefix: /topic,/queue
+
 mybatis-plus:
   mapper-locations: classpath*:/mapper/**/*.xml
   type-aliases-package: com.dealership.service.entity
@@ -54,7 +77,50 @@ jwt:
   header: Authorization
   prefix: Bearer
 
+sms:
+  aliyun:
+    enabled: false
+    access-key-id: your-access-key-id
+    access-key-secret: your-access-key-secret
+    sign-name: 您的短信签名
+    endpoint: dysmsapi.aliyuncs.com
+  mock:
+    enabled: true
+
+mail:
+  enabled: false
+  from: noreply@example.com
+  admin-email: admin@example.com
+
+notification:
+  sms:
+    enabled: true
+  email:
+    enabled: true
+  websocket:
+    enabled: true
+
+payment:
+  default: MOCK
+  mock:
+    enabled: true
+    delay: 2000
+  wechat:
+    enabled: false
+    app-id: your-app-id
+    app-secret: your-app-secret
+    mch-id: your-mch-id
+    mch-key: your-mch-key
+    notify-url: http://your-domain/api/payment/notify/wechat
+  alipay:
+    enabled: false
+    app-id: your-app-id
+    private-key: your-private-key
+    public-key: your-public-key
+    notify-url: http://your-domain/api/payment/notify/alipay
+
 logging:
   level:
     com.dealership.service: debug
     org.springframework.security: info
+    org.springframework.mail: debug

@@ -14,6 +14,7 @@ import com.dealership.service.enums.InventorySubTypeEnum;
 import com.dealership.service.enums.InventoryTypeEnum;
 import com.dealership.service.enums.PurchaseRequestStatusEnum;
 import com.dealership.service.mapper.*;
+import com.dealership.service.notification.NotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -41,6 +43,7 @@ public class InventoryService {
     private final PurchaseRequestMapper purchaseRequestMapper;
     private final InventoryAlertMapper inventoryAlertMapper;
     private final SysUserMapper sysUserMapper;
+    private final NotificationService notificationService;
 
     @Transactional(rollbackFor = Exception.class)
     public void addRepairItems(AddRepairItemsDTO dto, Long technicianId) {
@@ -222,7 +225,15 @@ public class InventoryService {
         request.setOrderId(orderId);
         request.setStatus(PurchaseRequestStatusEnum.PENDING.getCode());
         request.setRequesterId(operatorId);
+        
+        SysUser operator = sysUserMapper.selectById(operatorId);
+        if (operator != null) {
+            request.setRequesterName(operator.getRealName());
+        }
+        
         purchaseRequestMapper.insert(request);
+        
+        notificationService.sendPurchaseRequestNotification(request.getId());
     }
 
     private void checkInventoryAlert(Part part, Integer currentQuantity) {
@@ -245,6 +256,8 @@ public class InventoryService {
                 inventoryAlertMapper.insert(alert);
                 log.warn("库存预警: 配件{}({}) 当前库存{} 低于最低库存{}", 
                         part.getPartName(), part.getPartCode(), currentQuantity, part.getMinStock());
+                
+                notificationService.sendInventoryAlertNotification(Collections.singletonList(part.getId()));
             }
         }
     }

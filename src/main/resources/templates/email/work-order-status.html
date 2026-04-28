@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>工单状态变更通知</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f5f5f5; padding: 20px; }
+        .container { background-color: white; max-width: 600px; margin: 0 auto; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #007bff; padding-bottom: 20px; }
+        .header h1 { color: #007bff; margin: 0; font-size: 24px; }
+        .content { line-height: 1.8; color: #333; }
+        .info-row { display: flex; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .label { width: 120px; color: #666; font-weight: bold; }
+        .value { flex: 1; color: #333; }
+        .status-badge { display: inline-block; padding: 5px 15px; border-radius: 20px; font-weight: bold; }
+        .status-pending { background-color: #fff3cd; color: #856404; }
+        .status-progress { background-color: #cce5ff; color: #004085; }
+        .status-inspection { background-color: #f8d7da; color: #721c24; }
+        .status-completed { background-color: #d4edda; color: #155724; }
+        .footer { margin-top: 30px; text-align: center; color: #999; font-size: 12px; border-top: 1px solid #eee; padding-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚗 工单状态变更通知</h1>
+        </div>
+        <div class="content">
+            <p>尊敬的 <span th:text="${customerName}">客户</span>，您好！</p>
+            <p>您的车辆维修工单状态已发生变化：</p>
+            
+            <div class="info-row">
+                <span class="label">工单号：</span>
+                <span class="value" th:text="${orderNo}">WO202401010001</span>
+            </div>
+            <div class="info-row">
+                <span class="label">车牌号：</span>
+                <span class="value" th:text="${plateNumber}">京A12345</span>
+            </div>
+            <div class="info-row">
+                <span class="label">原状态：</span>
+                <span class="value">
+                    <span class="status-badge" th:class="'status-badge status-' + ${oldStatusClass}" th:text="${oldStatus}">已接车</span>
+                </span>
+            </div>
+            <div class="info-row">
+                <span class="label">新状态：</span>
+                <span class="value">
+                    <span class="status-badge" th:class="'status-badge status-' + ${newStatusClass}" th:text="${newStatus}">维修中</span>
+                </span>
+            </div>
+            <div class="info-row">
+                <span class="label">更新时间：</span>
+                <span class="value" th:text="${updateTime}">2024-01-01 10:00:00</span>
+            </div>
+            
+            <p th:if="${message}" style="color: #666; background-color: #f8f9fa; padding: 15px; border-radius: 5px; margin-top: 20px;">
+                📝 <span th:text="${message}">技师正在处理中</span>
+            </p>
+        </div>
+        <div class="footer">
+            <p>此邮件由系统自动发送，请勿回复</p>
+            <p>© 2024 汽车4S店售后管理系统</p>
+        </div>
+    </div>
+</body>
+</html>

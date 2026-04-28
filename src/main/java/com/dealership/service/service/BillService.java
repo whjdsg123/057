@@ -6,6 +6,8 @@ import com.dealership.service.entity.*;
 import com.dealership.service.enums.BillStatusEnum;
 import com.dealership.service.enums.PaymentMethodEnum;
 import com.dealership.service.mapper.*;
+import com.dealership.service.notification.NotificationService;
+import com.dealership.service.payment.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -25,6 +27,50 @@ public class BillService {
     private final PaymentRecordMapper paymentRecordMapper;
     private final WorkOrderMapper workOrderMapper;
     private final ReviewMapper reviewMapper;
+    private final PaymentServiceFactory paymentServiceFactory;
+    private final NotificationService notificationService;
+
+    @Transactional(rollbackFor = Exception.class)
+    public PaymentResult createPayment(Long billId, String paymentType, String clientIp, String openId) {
+        Bill bill = billMapper.selectById(billId);
+        if (bill == null || bill.getDeleted() == 1) {
+            throw new BusinessException("账单不存在");
+        }
+
+        if (!BillStatusEnum.PENDING.getCode().equals(bill.getStatus()) 
+                && !BillStatusEnum.PARTIAL.getCode().equals(bill.getStatus())) {
+            throw new BusinessException("当前账单状态不可支付");
+        }
+
+        BigDecimal unpaidAmount = bill.getTotalAmount().subtract(bill.getPaidAmount());
+        if (unpaidAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BusinessException("账单已全额支付");
+        }
+
+        PaymentService paymentService = paymentServiceFactory.getPaymentService(paymentType);
+        if (paymentService == null) {
+            throw new BusinessException("不支持的支付方式: " + paymentType);
+        }
+
+        PaymentRequest request = PaymentRequest.builder()
+                .orderNo(bill.getBillNo())
+                .billId(billId)
+                .customerId(bill.getCustomerId())
+                .amount(unpaidAmount)
+                .subject("4S店维修服务费用")
+                .body("工单号: " + bill.getOrderId() + " 的维修费用")
+                .clientIp(clientIp)
+                .openId(openId)
+                .build();
+
+        PaymentResult result = paymentService.createPayment(request);
+        
+        if (!result.isSuccess()) {
+            throw new BusinessException("创建支付订单失败: " + result.getMessage());
+        }
+
+        return result;
+    }
 
     @Transactional(rollbackFor = Exception.class)
     public void payBill(Long billId, String paymentMethod, Long customerId) {
@@ -43,6 +89,25 @@ public class BillService {
             throw new BusinessException("账单已全额支付");
         }
 
+        PaymentService paymentService = paymentServiceFactory.getPaymentService(paymentMethod);
+        PaymentRequest paymentRequest = PaymentRequest.builder()
+                .orderNo(bill.getBillNo())
+                .billId(billId)
+                .customerId(customerId)
+                .amount(unpaidAmount)
+                .build();
+
+        PaymentResult paymentResult = null;
+        if (paymentService instanceof MockPaymentServiceImpl) {
+            paymentResult = ((MockPaymentServiceImpl) paymentService).simulatePaySuccess(paymentRequest);
+        } else {
+            paymentResult = paymentService.queryPayment(bill.getBillNo());
+        }
+
+        if (paymentResult == null || !paymentResult.isSuccess()) {
+            throw new BusinessException("支付未成功，无法确认");
+        }
+
         PaymentRecord paymentRecord = new PaymentRecord();
         paymentRecord.setPaymentNo(generatePaymentNo());
         paymentRecord.setBillId(billId);
@@ -50,9 +115,9 @@ public class BillService {
         paymentRecord.setCustomerId(customerId);
         paymentRecord.setPaymentMethod(paymentMethod);
         paymentRecord.setAmount(unpaidAmount);
-        paymentRecord.setTransactionId(generateTransactionId());
+        paymentRecord.setTransactionId(paymentResult.getTransactionId());
         paymentRecord.setStatus("SUCCESS");
-        paymentRecord.setRemark("模拟支付成功");
+        paymentRecord.setRemark("支付成功");
         paymentRecordMapper.insert(paymentRecord);
 
         bill.setPaidAmount(bill.getTotalAmount());
@@ -60,6 +125,19 @@ public class BillService {
         bill.setPaymentMethod(paymentMethod);
         bill.setPaidTime(LocalDateTime.now());
         billMapper.updateById(bill);
+
+        notificationService.sendPaymentSuccessNotification(bill.getOrderId(), billId, unpaidAmount);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PaymentResult queryPayment(Long billId, String paymentType) {
+        Bill bill = billMapper.selectById(billId);
+        if (bill == null || bill.getDeleted() == 1) {
+            throw new BusinessException("账单不存在");
+        }
+
+        PaymentService paymentService = paymentServiceFactory.getPaymentService(paymentType);
+        return paymentService.queryPayment(bill.getBillNo());
     }
 
     public Bill getBillById(Long id) {
@@ -135,9 +213,5 @@ public class BillService {
         String dateStr = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
         String random = String.format("%04d", (int) (Math.random() * 10000));
         return "PY" + dateStr + random;
-    }
-
-    private String generateTransactionId() {
-        return "TXN" + System.currentTimeMillis() + String.format("%06d", (int) (Math.random() * 1000000));
     }
 }

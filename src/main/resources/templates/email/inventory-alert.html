@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>库存预警通知</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f5f5f5; padding: 20px; }
+        .container { background-color: white; max-width: 600px; margin: 0 auto; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #dc3545; padding-bottom: 20px; }
+        .header h1 { color: #dc3545; margin: 0; font-size: 24px; }
+        .warning-box { background-color: #fff3cd; border: 1px solid #ffc107; border-radius: 5px; padding: 20px; margin-bottom: 20px; }
+        .warning-text { color: #856404; font-size: 16px; font-weight: bold; }
+        .content { line-height: 1.8; color: #333; }
+        .info-row { display: flex; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .label { width: 120px; color: #666; font-weight: bold; }
+        .value { flex: 1; color: #333; }
+        .danger { color: #dc3545; font-weight: bold; }
+        .table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .table th, .table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        .table th { background-color: #f8f9fa; font-weight: bold; color: #333; }
+        .table tr:hover { background-color: #f8f9fa; }
+        .action-box { background-color: #e7f3ff; border: 1px solid #b3d9ff; border-radius: 5px; padding: 15px; margin-top: 20px; }
+        .action-title { color: #0066cc; font-weight: bold; margin-bottom: 10px; }
+        .footer { margin-top: 30px; text-align: center; color: #999; font-size: 12px; border-top: 1px solid #eee; padding-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚠️ 库存预警通知</h1>
+        </div>
+        
+        <div class="warning-box">
+            <p class="warning-text">⚠️ 以下配件库存已低于最低预警阈值，请及时采购！</p>
+        </div>
+        
+        <div class="content">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>配件编码</th>
+                        <th>配件名称</th>
+                        <th>当前库存</th>
+                        <th>最低库存</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="part : ${alertParts}">
+                        <td th:text="${part.partCode}">P001</td>
+                        <td th:text="${part.partName}">全合成机油</td>
+                        <td class="danger" th:text="${part.currentStock}">5</td>
+                        <td th:text="${part.minStock}">20</td>
+                        <td><span class="danger">库存不足</span></td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="action-box">
+                <p class="action-title">📋 建议操作：</p>
+                <p>1. 请登录系统查看库存预警详情</p>
+                <p>2. 根据需要创建采购申请</p>
+                <p>3. 及时联系供应商进行采购</p>
+            </div>
+            
+            <div class="info-row">
+                <span class="label">预警时间：</span>
+                <span class="value" th:text="${alertTime}">2024-01-01 10:00:00</span>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>此邮件由系统自动发送，请勿回复</p>
+            <p>© 2024 汽车4S店售后管理系统</p>
+        </div>
+    </div>
+</body>
+</html>

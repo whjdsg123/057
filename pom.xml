@@ -22,6 +22,8 @@
         <druid.version>1.2.16</druid.version>
         <jwt.version>0.11.5</jwt.version>
         <hutool.version>5.8.18</hutool.version>
+        <aliyun-java-sdk-dysmsapi.version>2.0.23</aliyun-java-sdk-dysmsapi.version>
+        <aliyun-tea.version>1.2.0</aliyun-tea.version>
     </properties>
     
     <dependencies>
@@ -89,6 +91,36 @@
             <groupId>cn.hutool</groupId>
             <artifactId>hutool-all</artifactId>
             <version>${hutool.version}</version>
+        </dependency>
+        
+        <!-- WebSocket -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+        
+        <!-- Thymeleaf (邮件模板) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+        
+        <!-- Spring Mail -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+        
+        <!-- 阿里云短信SDK -->
+        <dependency>
+            <groupId>com.aliyun</groupId>
+            <artifactId>dysmsapi20170525</artifactId>
+            <version>${aliyun-java-sdk-dysmsapi.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.aliyun</groupId>
+            <artifactId>tea-openapi</artifactId>
+            <version>${aliyun-tea.version}</version>
         </dependency>
         
         <!-- Lombok -->

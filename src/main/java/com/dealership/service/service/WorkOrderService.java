@@ -12,6 +12,7 @@ import com.dealership.service.dto.WorkOrderDetailVO;
 import com.dealership.service.entity.*;
 import com.dealership.service.enums.WorkOrderStatusEnum;
 import com.dealership.service.mapper.*;
+import com.dealership.service.notification.NotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -39,6 +40,7 @@ public class WorkOrderService {
     private final SysUserMapper sysUserMapper;
     private final BillMapper billMapper;
     private final InventoryService inventoryService;
+    private final NotificationService notificationService;
 
     @Transactional(rollbackFor = Exception.class)
     public WorkOrder createWorkOrder(CreateWorkOrderDTO dto, Long receptionistId) {
@@ -137,6 +139,8 @@ public class WorkOrderService {
         SysUser technician = sysUserMapper.selectById(technicianId);
         saveStatusLog(orderId, oldStatus, WorkOrderStatusEnum.IN_PROGRESS.getCode(), technicianId,
                 technician != null ? technician.getRealName() : null, "技师接单");
+        
+        notificationService.sendWorkOrderStatusNotification(orderId, oldStatus, WorkOrderStatusEnum.IN_PROGRESS.getCode());
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -156,6 +160,8 @@ public class WorkOrderService {
         workOrderMapper.updateById(workOrder);
 
         saveStatusLog(orderId, oldStatus, WorkOrderStatusEnum.PENDING_INSPECTION.getCode(), operatorId, null, "提交质检");
+        
+        notificationService.sendWorkOrderStatusNotification(orderId, oldStatus, WorkOrderStatusEnum.PENDING_INSPECTION.getCode());
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -177,6 +183,8 @@ public class WorkOrderService {
         saveStatusLog(orderId, oldStatus, WorkOrderStatusEnum.COMPLETED.getCode(), operatorId, null, "质检通过，工单完成");
 
         createBill(workOrder);
+        
+        notificationService.sendWorkOrderCompletedNotification(orderId);
     }
 
     private void createBill(WorkOrder workOrder) {
